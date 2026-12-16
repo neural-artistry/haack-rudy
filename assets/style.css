@@ -3,6 +3,13 @@
    Fond : enduit clair. Blocs sombres : texture marbrée de la carte.
    Accent : bleu éclaboussure. Titres : condensé type affiche de chantier.
    ===================================================================== */
+
+/* Polices hébergées localement (SIL OFL 1.1, voir fonts/LICENCES.txt) */
+@font-face{font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-400.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-400.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-600.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-700.woff2) format("woff2")}
+
 :root{
   --wall:#eef0f0; --wall-2:#e3e6e6; --white:#fbfbfa;
   --ink:#1b1c20; --ink-2:#26282e; --steel:#8f9297; --steel-l:#c4c7cc;
@@ -215,3 +222,12 @@ footer .brand small{color:#9da0a6}
 }
 @media (max-width:560px){.g4{grid-template-columns:1fr}.brand b{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Zones cliquables : 44 px minimum (recommandation mobile Google / WCAG) */
+.nav a{display:flex;align-items:center;min-height:44px}
+.burger{min-height:44px;min-width:64px}
+.card .more{display:inline-flex;align-items:center;min-height:44px}
+.zones li a,.zones li span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px}
+.facts dd a,footer li a,footer address a,.legal a,.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+footer li{margin:0}
+.crumbs{padding-top:8px}

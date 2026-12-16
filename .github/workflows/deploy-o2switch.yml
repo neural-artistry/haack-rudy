@@ -31,6 +31,14 @@ jobs:
       - uses: actions/checkout@v4
         if: env.FTP_SERVER != ''
 
+      # Copies pré-compressées servies par .htaccess (le serveur ne compresse pas à la volée)
+      - name: Pré-compresser les fichiers texte
+        if: env.FTP_SERVER != ''
+        run: |
+          find . -path ./.git -prune -o -path ./.github -prune -o -path ./.claude -prune -o \
+            -type f \( -name '*.html' -o -name '*.css' -o -name '*.svg' -o -name '*.xml' -o -name '*.txt' \) \
+            -print -exec gzip -9 -n -k -f {} \;
+
       - name: Installer lftp
         if: env.FTP_SERVER != ''
         run: sudo apt-get -qq update && sudo apt-get -qq install -y lftp

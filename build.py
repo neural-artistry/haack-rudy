@@ -3,7 +3,7 @@
 
 Modifier SITE ci-dessous avec le vrai nom de domaine avant mise en ligne.
 """
-import json, os, datetime
+import json, os, re, datetime
 
 SITE = "https://www.haack-rudy.fr"
 OUT = os.path.dirname(os.path.abspath(__file__))
@@ -136,6 +136,22 @@ SERVICES = [
            ("Où intervenez-vous pour une rénovation ?", "Sur tout le plateau Matheysin (La Mure, La Motte-d'Aveillans, Susville, Notre-Dame-de-Vaulx…) et dans le sud de l'agglomération grenobloise (Vizille, Vif, Jarrie, Champ-sur-Drac, Échirolles, Le Pont-de-Claix, Claix…).")]),
 ]
 
+# Titres (<= 60 car.), descriptions (<= 155 car.) et texte de lien de chaque prestation
+SEO = {
+ "plaquiste-isolation": ("Plaquiste & isolation – La Mure, Vizille, Vif | Haack Rudy",
+     "Plaquiste à La Mure, La Motte-d'Aveillans, Vizille, Vif : placo, cloisons, doublage isolant, faux plafonds, combles. ☎ 06 74 77 61 06",
+     "Nos travaux de plaquiste"),
+ "joints-bandes": ("Bandes et joints placo – La Mure, Vizille | Haack Rudy",
+     "Jointeur à La Mure, Vizille, Vif, Échirolles : bandes à joints, enduits, lissage, murs prêts à peindre. ☎ 06 74 77 61 06",
+     "Nos bandes et joints"),
+ "peinture-interieure": ("Peintre en bâtiment – La Mure, Vizille, Vif | Haack Rudy",
+     "Peintre en bâtiment à La Mure, Vizille, Vif, Jarrie : murs, plafonds, boiseries, préparation des supports. ☎ 06 74 77 61 06",
+     "Nos travaux de peinture"),
+ "renovation-interieure": ("Rénovation intérieure – Matheysin, Grenoble sud | Haack Rudy",
+     "Rénovation intérieure à La Mure, Vizille, Vif : cloisons, isolation, joints et peinture avec un seul artisan. ☎ 06 74 77 61 06",
+     "Nos rénovations intérieures"),
+}
+
 HOME_FAQ = [
  ("Qui est EI Haack Rudy ?", "EI Haack Rudy est une entreprise individuelle de plâtrerie, bandes/joints et peinture installée au 27 Les Maisons Vieilles, 38770 La Motte-d'Aveillans (Isère). SIREN 947 989 489, code APE 43.31Z (travaux de plâtrerie)."),
  ("Quelle est la zone d'intervention ?", "Le plateau Matheysin (La Mure, La Motte-d'Aveillans, Susville, Saint-Honoré, Pierre-Châtel, Notre-Dame-de-Vaulx…) et le sud de l'agglomération grenobloise (Vizille, Vif, Jarrie, Champ-sur-Drac, Échirolles, Le Pont-de-Claix, Claix, Varces…)."),
@@ -166,6 +182,7 @@ def business_schema():
         "address": {"@type": "PostalAddress", "streetAddress": BIZ["street"], "postalCode": BIZ["cp"],
                     "addressLocality": BIZ["city"], "addressRegion": "Auvergne-Rhône-Alpes", "addressCountry": "FR"},
         "geo": {"@type": "GeoCoordinates", "latitude": BIZ["lat"], "longitude": BIZ["lon"]},
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=" + "27+Les+Maisons+Vieilles+38770+La+Motte-d%27Aveillans",
         "areaServed": areas,
         "identifier": [{"@type": "PropertyValue", "propertyID": "SIREN", "value": BIZ["siren"]},
                        {"@type": "PropertyValue", "propertyID": "NAF/APE", "value": BIZ["naf"]}],
@@ -206,7 +223,7 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
         crumb_html = f'<nav class="crumbs wrap" aria-label="Fil d\'Ariane">{" › ".join(parts)}</nav>'
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)
     canonical = f"{SITE}/" if path == "index.html" else f"{SITE}/{path}"
-    zone_links = "".join(f'<li><a href="plaquiste-peintre-{c["slug"]}.html">{esc(c["name"])}</a></li>' for c in CITIES[:6])
+    zone_links = "".join(f'<li><a href="plaquiste-peintre-{c["slug"]}.html">{esc(c["name"])}</a></li>' for c in CITIES)
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -226,11 +243,14 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{SITE}/assets/og-image.png">
 <meta name="theme-color" content="#16171b">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
 {ld}
@@ -242,7 +262,7 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
  <div class="wrap">
   <a class="brand" href="index.html" aria-label="Accueil Haack Rudy">
    <img src="assets/logo.svg" alt="" width="52" height="52">
-   <span><b>Haack Rudy</b><small>Plaquiste · Jointeur · Peintre</small></span>
+   <span><b>Haack Rudy</b> <small>Plaquiste · Jointeur · Peintre</small></span>
   </a>
   <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav class="nav" id="menu" aria-label="Navigation principale">{nav}<a class="btn" href="contact.html">Devis</a></nav>
@@ -256,7 +276,7 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
  <div class="wrap">
   <div class="cols">
    <div>
-    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="52" height="52"><span><b>Haack Rudy</b><small>Plaquiste · Jointeur · Peintre</small></span></a>
+    <a class="brand" href="index.html" aria-label="Accueil Haack Rudy"><img src="assets/logo.svg" alt="" width="52" height="52"><span><b>Haack Rudy</b> <small>Plaquiste · Jointeur · Peintre</small></span></a>
     <p style="color:#a8abb1;margin-top:14px">Toutes rénovations intérieures, pour réaliser tous vos projets sur le plateau Matheysin et le sud de Grenoble.</p>
    </div>
    <div><h3>Prestations</h3><ul>{"".join(f'<li><a href="{s["slug"]}.html">{esc(s["title"])}</a></li>' for s in SERVICES)}</ul></div>
@@ -311,7 +331,7 @@ def zones_html(light=False):
 pages = {}
 
 # Accueil
-cards = "".join(f"""<article class="card"><div class="ico">{ICO[s['ico']]}</div><h3>{esc(s['title'])}</h3><p>{esc(s['short'])}</p><a class="more" href="{s['slug']}.html">En savoir plus →</a></article>""" for s in SERVICES)
+cards = "".join(f"""<article class="card"><div class="ico">{ICO[s['ico']]}</div><h3>{esc(s['title'])}</h3><p>{esc(s['short'])}</p><a class="more" href="{s['slug']}.html">{SEO[s['slug']][2]} →</a></article>""" for s in SERVICES)
 home = f"""
 <section class="hero"><div class="wrap">
  <div>
@@ -372,8 +392,8 @@ home = f"""
 {cta_band()}
 """
 pages["index.html"] = layout("index.html",
-    "Plaquiste, jointeur & peintre – La Mure, plateau Matheysin, sud Grenoble | Haack Rudy",
-    "EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans : placo, isolation, bandes et joints, peinture et rénovation intérieure à La Mure, Vizille, Vif, Échirolles. ☎ 06 74 77 61 06",
+    "Plaquiste peintre Matheysin, La Mure, Vizille | Haack Rudy",
+    "Plaquiste, jointeur et peintre à La Motte-d'Aveillans : placo, isolation, joints, peinture à La Mure, Vizille, Vif, Échirolles. ☎ 06 74 77 61 06",
     home, schemas=[faq_schema(HOME_FAQ)])
 
 # Services
@@ -400,7 +420,7 @@ for s in SERVICES:
            "provider": {"@id": BIZ_ID}, "url": f"{SITE}/{s['slug']}.html",
            "areaServed": [{"@type": "City", "name": c} for c in PLATEAU + SUD_GRE]}
     pages[s["slug"] + ".html"] = layout(s["slug"] + ".html",
-        f"{s['title']} – La Mure, Vizille, Vif, plateau Matheysin | Haack Rudy", s["meta"], main,
+        SEO[s["slug"]][0], SEO[s["slug"]][1], main,
         schemas=[svc, faq_schema(s["faq"])], crumbs=[("Accueil", ""), (s["title"], s["slug"] + ".html")])
 
 # Pages villes
@@ -427,8 +447,8 @@ for c in CITIES:
  <h3 style="margin-top:36px">Nous intervenons aussi à</h3><ul class="zones">{nb}<li><a href="zone-intervention.html">Toutes les communes</a></li></ul>
 </div></section>
 {cta_band("à " + c['name'])}"""
-    title = f"Plaquiste & peintre à {c['name']} ({c['cp']}) – placo, joints, peinture | Haack Rudy"
-    desc = f"Plaquiste, jointeur et peintre à {c['name']} ({c['cp']}) : cloisons, doublage isolant, faux plafonds, bandes et joints, peinture intérieure. EI Haack Rudy – 06 74 77 61 06."
+    title = f"Plaquiste peintre {c['name']} ({c['cp']}) | Haack Rudy"
+    desc = f"Plaquiste, jointeur et peintre à {c['name']} ({c['cp']}) : cloisons, doublage isolant, faux plafonds, joints, peinture. ☎ 06 74 77 61 06"
     slug = f"plaquiste-peintre-{c['slug']}.html"
     pages[slug] = layout(slug, title, desc, main, schemas=[faq_schema(faq)],
         crumbs=[("Accueil", ""), ("Zone d'intervention", "zone-intervention.html"), (c["name"], slug)])
@@ -439,15 +459,15 @@ zmain = f"""
  <span class="kicker">Zone d'intervention</span><h1>Plaquiste et peintre sur le plateau Matheysin et le sud de Grenoble</h1>
  <div class="answer"><p>EI Haack Rudy est basé à La Motte-d'Aveillans (38770) et intervient dans un rayon d'environ 40 km : tout le plateau Matheysin (La Mure, Susville, Notre-Dame-de-Vaulx, Saint-Honoré, Pierre-Châtel…) et le sud de l'agglomération grenobloise (Vizille, Vif, Jarrie, Champ-sur-Drac, Échirolles, Le Pont-de-Claix, Claix, Varces…).</p></div>
 </div></section>
-<section class="light"><div class="wrap">{zones_html(True)}
+<section class="light"><div class="wrap"><h2>Communes desservies</h2>{zones_html(True)}
 <p style="margin-top:24px">Votre commune n'apparaît pas ? Appelez le <a href="tel:{BIZ['phone_int']}">{BIZ['phone_disp']}</a> : nous étudions chaque demande.</p></div></section>
 <section><div class="wrap"><div class="sec-head"><h2>Pages dédiées par commune</h2></div>
 <div class="grid g4">{"".join(f'<a class="card" style="text-decoration:none" href="plaquiste-peintre-{c["slug"]}.html"><h3 style="margin:0">{esc(c["name"])}</h3><p style="margin:.3em 0 0">{c["cp"]} · {"Plateau Matheysin" if c["zone"]=="plateau" else "Sud Grenoble"}</p></a>' for c in CITIES)}</div>
 </div></section>
 {cta_band()}"""
 pages["zone-intervention.html"] = layout("zone-intervention.html",
-    "Zone d'intervention : plateau Matheysin & sud de Grenoble | Haack Rudy plaquiste peintre",
-    "Plaquiste, jointeur et peintre basé à La Motte-d'Aveillans, intervenant à La Mure, Susville, Vizille, Vif, Jarrie, Échirolles, Le Pont-de-Claix et tout le sud grenoblois.",
+    "Zone d'intervention : Matheysin, sud Grenoble | Haack Rudy",
+    "Plaquiste peintre basé à La Motte-d'Aveillans : interventions à La Mure, Susville, Vizille, Vif, Jarrie, Échirolles, Le Pont-de-Claix et sud grenoblois.",
     zmain, crumbs=[("Accueil", ""), ("Zone d'intervention", "zone-intervention.html")])
 
 # Contact
@@ -477,8 +497,8 @@ document.getElementById('quote').addEventListener('submit',e=>{{e.preventDefault
 const body=`Nom : ${{f.get('nom')}}\\nTéléphone : ${{f.get('tel')}}\\nCommune : ${{f.get('commune')}}\\nTravaux : ${{f.get('type')}}\\n\\n${{f.get('msg')}}`;
 location.href='mailto:{BIZ['email']}?subject='+encodeURIComponent('Demande de devis – '+f.get('type')+' – '+f.get('commune'))+'&body='+encodeURIComponent(body);}});
 </script>"""
-pages["contact.html"] = layout("contact.html", "Contact & devis – Haack Rudy plaquiste peintre, La Motte-d'Aveillans",
-    "Contactez EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans : 06 74 77 61 06, geradrudy@gmail.com. Devis pour le plateau Matheysin et le sud de Grenoble.",
+pages["contact.html"] = layout("contact.html", "Contact & devis plaquiste peintre | Haack Rudy",
+    "Contactez EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans : 06 74 77 61 06, geradrudy@gmail.com. Plateau Matheysin et sud Grenoble.",
     cmain, crumbs=[("Accueil", ""), ("Contact", "contact.html")])
 
 # Mentions légales
@@ -491,18 +511,42 @@ Téléphone : {BIZ['phone_disp']} – E-mail : {BIZ['email']}<br>Directeur de la
 <h2>Hébergement</h2><p>[À compléter : nom, adresse et téléphone de l'hébergeur]</p>
 <h2>Assurance professionnelle</h2><p>[À compléter : assureur et zone de couverture de l'assurance décennale, mention obligatoire pour les artisans du bâtiment]</p>
 <h2>Données personnelles</h2><p>Ce site ne collecte aucune donnée via formulaire : la demande de devis ouvre simplement votre messagerie. Les informations transmises par e-mail ou téléphone sont utilisées uniquement pour répondre à votre demande et ne sont jamais cédées à des tiers. Vous pouvez exercer vos droits (accès, rectification, suppression) en écrivant à {BIZ['email']}.</p>
-<h2>Cookies</h2><p>Ce site n'utilise pas de cookies de suivi. Les polices sont chargées depuis Google Fonts.</p>
+<h2>Cookies</h2><p>Ce site n'utilise aucun cookie et ne fait appel à aucun service tiers : les polices de caractères sont hébergées sur le site.</p>
 </div></section>"""
 pages["mentions-legales.html"] = layout("mentions-legales.html", "Mentions légales | Haack Rudy",
     "Mentions légales du site de EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans.", lmain,
     crumbs=[("Accueil", ""), ("Mentions légales", "mentions-legales.html")]).replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+
+# Page 404
+nmain = f"""
+<section class="page-hero"><div class="wrap">
+ <span class="kicker">Erreur 404</span><h1>Cette page n'existe pas (ou plus)</h1>
+ <p class="lead">Le lien est peut-être ancien ou mal saisi. Voici où trouver ce que vous cherchez :</p>
+ <h2 style="margin-top:34px">Nos prestations</h2>
+ <div class="grid g4">{cards}</div>
+ <div class="cta-row" style="margin-top:40px"><a class="btn" href="tel:{BIZ['phone_int']}">Appeler le {BIZ['phone_disp']}</a><a class="btn ghost" href="index.html">Retour à l'accueil</a></div>
+</div></section>"""
+page404 = layout("404.html", "Page introuvable | Haack Rudy",
+    "Cette page n'existe pas. Retrouvez les prestations de plaquiste, jointeur et peintre de Haack Rudy.", nmain)
+page404 = page404.replace('content="index,follow,max-image-preview:large"', 'content="noindex,follow"')
+page404 = page404.replace('href="index.html"', 'href="/"')
+page404 = re.sub(r'(href|src)="(?!https?:|tel:|mailto:|#|/)([^"]+)"', r'\1="/\2"', page404)
+pages["404.html"] = page404
+
+# Garde-fous SEO : longueurs des titres et descriptions
+for name, html in pages.items():
+    t = re.search(r"<title>(.*?)</title>", html).group(1)
+    d = re.search(r'<meta name="description" content="(.*?)">', html).group(1)
+    t, d = t.replace("&amp;", "&"), d.replace("&amp;", "&")
+    if len(t) > 60: print(f"  ⚠ titre trop long ({len(t)}) : {name}")
+    if len(d) > 160: print(f"  ⚠ description trop longue ({len(d)}) : {name}")
 
 for name, html in pages.items():
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         f.write(html)
 
 # ---------------------------------------------------------------- SEO / GEO
-urls = [p for p in pages if p != "mentions-legales.html"]
+urls = [p for p in pages if p not in ("mentions-legales.html", "404.html")]
 with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for p in urls:
