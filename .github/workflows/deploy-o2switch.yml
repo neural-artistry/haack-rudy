@@ -35,10 +35,35 @@ jobs:
         if: env.FTP_SERVER != ''
         run: sudo apt-get -qq update && sudo apt-get -qq install -y lftp
 
+      # Le serveur FTP o2switch n'envoie pas ses certificats intermédiaires :
+      # on les récupère via l'URL "CA Issuers" du certificat, puis on vérifie
+      # la chaîne complète contre les autorités de confiance du système
+      # avant de l'utiliser.
+      - name: Compléter la chaîne de certificats du serveur
+        if: env.FTP_SERVER != ''
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          echo | openssl s_client -starttls ftp -connect "$FTP_SERVER:21" -servername "$FTP_SERVER" 2>/dev/null | openssl x509 > leaf.pem
+          : > chain.pem
+          cert=leaf.pem
+          for i in 1 2 3; do
+            url=$(openssl x509 -in "$cert" -noout -ext authorityInfoAccess 2>/dev/null | sed -n 's/.*CA Issuers - URI:\(http[^ ]*\).*/\1/p' | head -1)
+            [ -z "$url" ] && break
+            curl -fsS "$url" -o "inter$i.der"
+            openssl x509 -inform DER -in "inter$i.der" -out "inter$i.pem" 2>/dev/null || cp "inter$i.der" "inter$i.pem"
+            cat "inter$i.pem" >> chain.pem
+            openssl verify -untrusted chain.pem leaf.pem >/dev/null 2>&1 && break
+            cert="inter$i.pem"
+          done
+          openssl verify -untrusted chain.pem leaf.pem
+          cat /etc/ssl/certs/ca-certificates.crt chain.pem > ca-bundle.pem
+
       - name: Envoyer le site sur o2switch
         if: env.FTP_SERVER != ''
         run: |
           lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER" <<EOF
+          set ssl:ca-file $RUNNER_TEMP/ca-bundle.pem
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate true
