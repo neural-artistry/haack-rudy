@@ -5,7 +5,7 @@ Modifier SITE ci-dessous avec le vrai nom de domaine avant mise en ligne.
 """
 import json, os, datetime
 
-SITE = "https://neural-artistry.github.io/haack-rudy"   # provisoire (GitHub Pages) -> remplacer par le domaine définitif
+SITE = "https://www.haack-rudy.fr"
 OUT = os.path.dirname(os.path.abspath(__file__))
 TODAY = datetime.date.today().isoformat()
 
