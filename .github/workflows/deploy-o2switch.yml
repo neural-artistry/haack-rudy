@@ -79,6 +79,7 @@ jobs:
             --exclude '^build\.py$' \
             --exclude '^README\.md$' \
             . "$FTP_SERVER_DIR"
-          mrm "$FTP_SERVER_DIR"/*.gz "$FTP_SERVER_DIR"/assets/*.gz
+          cd "$FTP_SERVER_DIR"/assets
+          mrm *.gz
           bye
           EOF
