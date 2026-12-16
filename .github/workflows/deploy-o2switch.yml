@@ -23,7 +23,7 @@ jobs:
     steps:
       - name: Vérifier la configuration
         if: env.FTP_SERVER == ''
-        run: echo "::notice::Secrets FTP absents : déploiement o2switch ignoré."
+        run: 'echo "::notice::Secrets FTP absents - deploiement o2switch ignore."'
 
       - uses: actions/checkout@v4
         if: env.FTP_SERVER != ''
