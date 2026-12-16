@@ -44,6 +44,10 @@ ErrorDocument 404 /404.html
 # compression à la volée n'est requis côté serveur).
 <IfModule mod_rewrite.c>
 <IfModule mod_headers.c>
+  # DIAGNOSTIC TEMPORAIRE
+  RewriteRule ^ - [E=DBGFN:%{REQUEST_FILENAME}]
+  Header always set X-Dbg-AE "%{Accept-Encoding}i"
+  Header always set X-Dbg-FN "%{DBGFN}e|%{REDIRECT_DBGFN}e"
   RewriteCond %{HTTP:Accept-Encoding} gzip
   RewriteCond %{REQUEST_FILENAME}.gz -s
   RewriteRule ^(.+)\.(html|css|svg|xml|txt)$ $1.$2.gz [L]
