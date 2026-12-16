@@ -1,9 +1,9 @@
-# Déploiement automatique du site vers l'hébergement o2switch (FTPS)
+# Déploiement automatique du site vers l'hébergement o2switch (FTP chiffré, via lftp)
 # Se lance à chaque push sur main, ou à la main depuis l'onglet Actions.
 #
 # À configurer une fois dans GitHub (Settings > Secrets and variables > Actions) :
 #   Secrets   : FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
-#   Variable  : FTP_SERVER_DIR (facultatif, "./" par défaut = dossier racine du compte FTP)
+#   Variable  : FTP_SERVER_DIR (facultatif, "." par défaut = dossier racine du compte FTP)
 name: Déploiement o2switch
 
 on:
@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || '.' }}
     steps:
       - name: Vérifier la configuration
         if: env.FTP_SERVER == ''
@@ -28,21 +31,28 @@ jobs:
       - uses: actions/checkout@v4
         if: env.FTP_SERVER != ''
 
+      - name: Installer lftp
+        if: env.FTP_SERVER != ''
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y lftp
+
       - name: Envoyer le site sur o2switch
         if: env.FTP_SERVER != ''
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .claude/**
-            build.py
-            .nojekyll
-            README.md
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER" <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set ftp:passive-mode true
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          mirror --reverse --overwrite --no-perms --verbose=1 \
+            --exclude '^\.git' \
+            --exclude '^\.github/' \
+            --exclude '^\.claude/' \
+            --exclude '^\.nojekyll$' \
+            --exclude '^build\.py$' \
+            --exclude '^README\.md$' \
+            . "$FTP_SERVER_DIR"
+          bye
+          EOF
