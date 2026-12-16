@@ -35,37 +35,11 @@ ErrorDocument 404 /404.html
   AddType image/svg+xml .svg
   AddType text/plain .txt
   AddType application/xml .xml
-  RemoveEncoding .gz
-  RemoveType .gz
 </IfModule>
 
-# Compression : le déploiement GitHub dépose une copie .gz de chaque fichier
-# texte ; on la sert aux navigateurs qui acceptent gzip (aucun module de
-# compression à la volée n'est requis côté serveur).
-<IfModule mod_rewrite.c>
-<IfModule mod_headers.c>
-  # DIAGNOSTIC TEMPORAIRE
-  RewriteRule ^ - [E=DBGFN:%{REQUEST_FILENAME}]
-  Header always set X-Dbg-AE "%{Accept-Encoding}i"
-  Header always set X-Dbg-FN "%{DBGFN}e|%{REDIRECT_DBGFN}e"
-  RewriteCond %{HTTP:Accept-Encoding} gzip
-  RewriteCond %{REQUEST_FILENAME}.gz -s
-  RewriteRule ^(.+)\.(html|css|svg|xml|txt)$ $1.$2.gz [L]
-
-  RewriteRule \.html\.gz$ - [T=text/html;charset=utf-8,E=no-gzip:1,E=GZ:1]
-  RewriteRule \.css\.gz$  - [T=text/css;charset=utf-8,E=no-gzip:1,E=GZ:1]
-  RewriteRule \.svg\.gz$  - [T=image/svg+xml,E=no-gzip:1,E=GZ:1]
-  RewriteRule \.xml\.gz$  - [T=application/xml;charset=utf-8,E=no-gzip:1,E=GZ:1]
-  RewriteRule \.txt\.gz$  - [T=text/plain;charset=utf-8,E=no-gzip:1,E=GZ:1]
-
-  <FilesMatch "\.(html|css|svg|xml|txt)\.gz$">
-    Header set Content-Encoding gzip
-    Header append Vary Accept-Encoding
-  </FilesMatch>
-</IfModule>
-</IfModule>
-
-# Compression à la volée, si le serveur la propose un jour
+# Compression : sur o2switch, le proxy frontal « PowerBoost » ne transmet pas
+# l'en-tête Accept-Encoding à Apache ; la compression dépend donc d'o2switch.
+# Ce bloc s'appliquera automatiquement si elle devient disponible.
 <IfModule mod_deflate.c>
 <IfModule mod_filter.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml image/svg+xml
