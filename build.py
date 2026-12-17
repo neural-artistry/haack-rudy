@@ -495,7 +495,7 @@ cmain = f"""
 <script>
 document.getElementById('quote').addEventListener('submit',e=>{{e.preventDefault();const f=new FormData(e.target);
 const body=`Nom : ${{f.get('nom')}}\\nTéléphone : ${{f.get('tel')}}\\nCommune : ${{f.get('commune')}}\\nTravaux : ${{f.get('type')}}\\n\\n${{f.get('msg')}}`;
-location.href='mailto:{BIZ['email']}?subject='+encodeURIComponent('Demande de devis – '+f.get('type')+' – '+f.get('commune'))+'&body='+encodeURIComponent(body);}});
+location.href='mailto:{BIZ['email']}?subject='+encodeURIComponent('[Site web] Demande de devis – '+f.get('type')+' – '+f.get('commune'))+'&body='+encodeURIComponent(body);}});
 </script>"""
 pages["contact.html"] = layout("contact.html", "Contact & devis plaquiste peintre | Haack Rudy",
     "Contactez EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans : 06 74 77 61 06, geradrudy@gmail.com. Plateau Matheysin et sud Grenoble.",
