@@ -231,3 +231,10 @@ footer .brand small{color:#9da0a6}
 .facts dd a,footer li a,footer address a,.legal a,.crumbs a{display:inline-flex;align-items:center;min-height:44px}
 footer li{margin:0}
 .crumbs{padding-top:8px}
+
+/* Formulaire de devis : champ piège anti-robots et message d'état */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-weight:600;min-height:1.4em}
+.form-status.ok{color:#17663a}
+.form-status.err{color:#b3261e}
+form.quote button:disabled{opacity:.7;cursor:wait}

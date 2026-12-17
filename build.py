@@ -481,21 +481,33 @@ cmain = f"""
   <address style="font-style:normal">{BIZ['name']}<br>{BIZ['street']}<br>{BIZ['cp']} {BIZ['city']}</address>
   <p><a href="{BIZ['facebook']}" target="_blank" rel="noopener">Suivre Haack Rudy sur Facebook →</a></p>
  </div>
- <form class="quote card" id="quote">
+ <form class="quote card" id="quote" action="contact.php" method="post">
   <h2 style="font-size:24px">Demande de devis</h2>
-  <div class="row"><label>Nom<input name="nom" required autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required autocomplete="tel"></label></div>
-  <div class="row"><label>Commune<input name="commune" required placeholder="ex. La Mure"></label>
+  <div class="row"><label>Nom<input name="nom" required maxlength="80" autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required maxlength="30" autocomplete="tel"></label></div>
+  <div class="row"><label>Commune<input name="commune" required maxlength="80" placeholder="ex. La Mure"></label>
   <label>Type de travaux<select name="type"><option>Plaquiste / isolation</option><option>Bandes &amp; joints</option><option>Peinture intérieure</option><option>Rénovation complète</option><option>Autre</option></select></label></div>
-  <label>Votre projet<textarea name="msg" rows="5" placeholder="Pièces, surfaces approximatives, délais souhaités…"></textarea></label>
-  <button class="btn" type="submit">Préparer l'e-mail</button>
-  <p class="small">Le bouton ouvre votre messagerie avec la demande pré-remplie. Aucune donnée n'est stockée sur ce site.</p>
+  <label>E-mail <span class="small">(facultatif)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+  <label>Votre projet<textarea name="msg" rows="5" maxlength="4000" placeholder="Pièces, surfaces approximatives, délais souhaités…"></textarea></label>
+  <div class="hp" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+  <input type="hidden" name="t" value="">
+  <button class="btn" type="submit">Envoyer ma demande</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+  <p class="small">Votre demande est envoyée directement à Rudy Haack. Elle n'est pas conservée sur le site.</p>
  </form>
 </div></section>
 <section class="alt"><div class="wrap">{facts()}</div></section>
 <script>
-document.getElementById('quote').addEventListener('submit',e=>{{e.preventDefault();const f=new FormData(e.target);
-const body=`Nom : ${{f.get('nom')}}\\nTéléphone : ${{f.get('tel')}}\\nCommune : ${{f.get('commune')}}\\nTravaux : ${{f.get('type')}}\\n\\n${{f.get('msg')}}`;
-location.href='mailto:{BIZ['email']}?subject='+encodeURIComponent('[Site web] Demande de devis – '+f.get('type')+' – '+f.get('commune'))+'&body='+encodeURIComponent(body);}});
+(()=>{{const f=document.getElementById('quote'),st=f.querySelector('.form-status'),bt=f.querySelector('button');
+f.t.value=Date.now();
+const show=(ok,m)=>{{st.textContent=m;st.className='form-status '+(ok?'ok':'err')}};
+const q=new URLSearchParams(location.search).get('envoi');
+if(q==='ok')show(true,'Merci, votre demande a bien été envoyée. Rudy vous recontacte rapidement.');
+if(q==='erreur')show(false,"L'envoi a échoué. Appelez directement le {BIZ['phone_disp']}.");
+f.addEventListener('submit',async e=>{{e.preventDefault();bt.disabled=true;bt.textContent='Envoi en cours…';st.textContent='';
+try{{const r=await fetch(f.action,{{method:'POST',body:new FormData(f),headers:{{'X-Requested-With':'fetch'}}}});const d=await r.json();
+show(d.ok,d.message);if(d.ok){{f.reset();f.t.value=Date.now();bt.textContent='Demande envoyée ✓';return}}}}
+catch(_){{show(false,"L'envoi a échoué. Appelez directement le {BIZ['phone_disp']}.")}}
+bt.disabled=false;bt.textContent='Envoyer ma demande';}});}})();
 </script>"""
 pages["contact.html"] = layout("contact.html", "Contact & devis plaquiste peintre | Haack Rudy",
     "Contactez EI Haack Rudy, plaquiste jointeur peintre à La Motte-d'Aveillans : 06 74 77 61 06, geradrudy@gmail.com. Plateau Matheysin et sud Grenoble.",
@@ -510,7 +522,7 @@ lmain = f"""
 Téléphone : {BIZ['phone_disp']} – E-mail : {BIZ['email']}<br>Directeur de la publication : Rudy Haack</p>
 <h2>Hébergement</h2><p>[À compléter : nom, adresse et téléphone de l'hébergeur]</p>
 <h2>Assurance professionnelle</h2><p>[À compléter : assureur et zone de couverture de l'assurance décennale, mention obligatoire pour les artisans du bâtiment]</p>
-<h2>Données personnelles</h2><p>Ce site ne collecte aucune donnée via formulaire : la demande de devis ouvre simplement votre messagerie. Les informations transmises par e-mail ou téléphone sont utilisées uniquement pour répondre à votre demande et ne sont jamais cédées à des tiers. Vous pouvez exercer vos droits (accès, rectification, suppression) en écrivant à {BIZ['email']}.</p>
+<h2>Données personnelles</h2><p>Les informations saisies dans le formulaire de devis (nom, téléphone, e-mail facultatif, commune, description du projet) sont transmises par e-mail à EI Haack Rudy dans le seul but de répondre à votre demande. Elles ne sont pas enregistrées sur le site et ne sont jamais cédées à des tiers. Vous pouvez exercer vos droits (accès, rectification, suppression) en écrivant à {BIZ['email']}.</p>
 <h2>Cookies</h2><p>Ce site n'utilise aucun cookie et ne fait appel à aucun service tiers : les polices de caractères sont hébergées sur le site.</p>
 </div></section>"""
 pages["mentions-legales.html"] = layout("mentions-legales.html", "Mentions légales | Haack Rudy",

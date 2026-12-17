@@ -340,14 +340,18 @@
   <address style="font-style:normal">EI Haack Rudy<br>27 Les Maisons Vieilles<br>38770 La Motte-d'Aveillans</address>
   <p><a href="https://www.facebook.com/61587500090680/" target="_blank" rel="noopener">Suivre Haack Rudy sur Facebook →</a></p>
  </div>
- <form class="quote card" id="quote">
+ <form class="quote card" id="quote" action="contact.php" method="post">
   <h2 style="font-size:24px">Demande de devis</h2>
-  <div class="row"><label>Nom<input name="nom" required autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required autocomplete="tel"></label></div>
-  <div class="row"><label>Commune<input name="commune" required placeholder="ex. La Mure"></label>
+  <div class="row"><label>Nom<input name="nom" required maxlength="80" autocomplete="name"></label><label>Téléphone<input name="tel" type="tel" required maxlength="30" autocomplete="tel"></label></div>
+  <div class="row"><label>Commune<input name="commune" required maxlength="80" placeholder="ex. La Mure"></label>
   <label>Type de travaux<select name="type"><option>Plaquiste / isolation</option><option>Bandes &amp; joints</option><option>Peinture intérieure</option><option>Rénovation complète</option><option>Autre</option></select></label></div>
-  <label>Votre projet<textarea name="msg" rows="5" placeholder="Pièces, surfaces approximatives, délais souhaités…"></textarea></label>
-  <button class="btn" type="submit">Préparer l'e-mail</button>
-  <p class="small">Le bouton ouvre votre messagerie avec la demande pré-remplie. Aucune donnée n'est stockée sur ce site.</p>
+  <label>E-mail <span class="small">(facultatif)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+  <label>Votre projet<textarea name="msg" rows="5" maxlength="4000" placeholder="Pièces, surfaces approximatives, délais souhaités…"></textarea></label>
+  <div class="hp" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+  <input type="hidden" name="t" value="">
+  <button class="btn" type="submit">Envoyer ma demande</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+  <p class="small">Votre demande est envoyée directement à Rudy Haack. Elle n'est pas conservée sur le site.</p>
  </form>
 </div></section>
 <section class="alt"><div class="wrap"><dl class="facts">
@@ -359,9 +363,17 @@
 <div><dt>SIREN · APE</dt><dd>947989489 · 43.31Z</dd></div>
 </dl></div></section>
 <script>
-document.getElementById('quote').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
-const body=`Nom : ${f.get('nom')}\nTéléphone : ${f.get('tel')}\nCommune : ${f.get('commune')}\nTravaux : ${f.get('type')}\n\n${f.get('msg')}`;
-location.href='mailto:geradrudy@gmail.com?subject='+encodeURIComponent('[Site web] Demande de devis – '+f.get('type')+' – '+f.get('commune'))+'&body='+encodeURIComponent(body);});
+(()=>{const f=document.getElementById('quote'),st=f.querySelector('.form-status'),bt=f.querySelector('button');
+f.t.value=Date.now();
+const show=(ok,m)=>{st.textContent=m;st.className='form-status '+(ok?'ok':'err')};
+const q=new URLSearchParams(location.search).get('envoi');
+if(q==='ok')show(true,'Merci, votre demande a bien été envoyée. Rudy vous recontacte rapidement.');
+if(q==='erreur')show(false,"L'envoi a échoué. Appelez directement le 06 74 77 61 06.");
+f.addEventListener('submit',async e=>{e.preventDefault();bt.disabled=true;bt.textContent='Envoi en cours…';st.textContent='';
+try{const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{'X-Requested-With':'fetch'}});const d=await r.json();
+show(d.ok,d.message);if(d.ok){f.reset();f.t.value=Date.now();bt.textContent='Demande envoyée ✓';return}}
+catch(_){show(false,"L'envoi a échoué. Appelez directement le 06 74 77 61 06.")}
+bt.disabled=false;bt.textContent='Envoyer ma demande';});})();
 </script>
 </main>
 <footer>
