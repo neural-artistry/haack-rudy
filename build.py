@@ -212,7 +212,7 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == path else ""}>{n}</a>' for n, u in NAV)
     graph = [business_schema(),
              {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": BIZ["name"], "inLanguage": "fr-FR", "publisher": {"@id": BIZ_ID}},
-             {"@type": "WebPage", "@id": f"{SITE}/{path}#page", "url": f"{SITE}/{'' if path == 'index.html' else path}",
+             {"@type": "WebPage", "@id": f"{SITE}/{'' if path == 'index.html' else path}#page", "url": f"{SITE}/{'' if path == 'index.html' else path}",
               "name": title, "description": desc, "isPartOf": {"@id": SITE + "/#site"}, "about": {"@id": BIZ_ID},
               "inLanguage": "fr-FR", "dateModified": TODAY}]
     graph += list(schemas)
@@ -251,6 +251,8 @@ def layout(path, title, desc, main, schemas=(), crumbs=None):
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fira-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fira-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script type="application/ld+json">
 {ld}
@@ -520,7 +522,7 @@ lmain = f"""
 <h2>Éditeur du site</h2>
 <p>{BIZ['name']} – entreprise individuelle<br>{BIZ['street']}, {BIZ['cp']} {BIZ['city']}<br>SIREN : {BIZ['siren']} – Code APE : {BIZ['naf']} (travaux de plâtrerie)<br>
 Téléphone : {BIZ['phone_disp']} – E-mail : {BIZ['email']}<br>Directeur de la publication : Rudy Haack</p>
-<h2>Hébergement</h2><p>[À compléter : nom, adresse et téléphone de l'hébergeur]</p>
+<h2>Hébergement</h2><p>o2switch, SAS au capital de 100 000 €<br>Chemin des Pardiaux, 63000 Clermont-Ferrand<br>SIRET : 510 909 807 00032 – Téléphone : 04 44 44 60 40<br>Site : www.o2switch.fr</p>
 <h2>Assurance professionnelle</h2><p>[À compléter : assureur et zone de couverture de l'assurance décennale, mention obligatoire pour les artisans du bâtiment]</p>
 <h2>Données personnelles</h2><p>Les informations saisies dans le formulaire de devis (nom, téléphone, e-mail facultatif, commune, description du projet) sont transmises par e-mail à EI Haack Rudy dans le seul but de répondre à votre demande. Elles ne sont pas enregistrées sur le site et ne sont jamais cédées à des tiers. Vous pouvez exercer vos droits (accès, rectification, suppression) en écrivant à {BIZ['email']}.</p>
 <h2>Cookies</h2><p>Ce site n'utilise aucun cookie et ne fait appel à aucun service tiers : les polices de caractères sont hébergées sur le site.</p>

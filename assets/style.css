@@ -9,6 +9,10 @@
 @font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-400.woff2) format("woff2")}
 @font-face{font-family:"Fira Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-600.woff2) format("woff2")}
 @font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-700.woff2) format("woff2")}
+/* Polices de secours calées sur Anton et Fira Sans : évitent le décalage au chargement */
+@font-face{font-family:"Anton Repli";font-weight:400;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold");size-adjust:69.3%;ascent-override:169.7%;descent-override:47.5%;line-gap-override:0.0%}
+@font-face{font-family:"Fira Repli";font-weight:400;src:local("Arial"),local("ArialMT"),local("Roboto");size-adjust:101.8%;ascent-override:91.8%;descent-override:26.0%;line-gap-override:0.0%}
+@font-face{font-family:"Fira Repli";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold");size-adjust:95.4%;ascent-override:98.0%;descent-override:27.8%;line-gap-override:0.0%}
 
 :root{
   --wall:#eef0f0; --wall-2:#e3e6e6; --white:#fbfbfa;
@@ -17,8 +21,8 @@
   --cyan:#5fd0e6; --cyan-d:#1f8fa6;
   --tape:#e9dfb9;
   --max:1160px;
-  --f-title:"Anton",Impact,"Arial Narrow Bold",sans-serif;
-  --f-body:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-title:"Anton","Anton Repli",Impact,"Arial Narrow Bold",sans-serif;
+  --f-body:"Fira Sans","Fira Repli",system-ui,-apple-system,"Segoe UI",sans-serif;
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --trowel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.035' stroke-width='14' stroke-linecap='round'%3E%3Cpath d='M-20 120 L180 20'/%3E%3Cpath d='M60 300 L300 170'/%3E%3Cpath d='M220 430 L440 300'/%3E%3Cpath d='M260 90 L440 -10'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M-10 135 L170 45'/%3E%3Cpath d='M80 315 L290 200'/%3E%3C/g%3E%3C/svg%3E");
   --mottle:
